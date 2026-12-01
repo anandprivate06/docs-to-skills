@@ -92,38 +92,42 @@ export class BlockedAddressError extends Error {
 
 type LookupCallback = (err: NodeJS.ErrnoException | null, address: string | LookupAddress[], family?: number) => void;
 
+export type AddressPredicate = (ip: string) => boolean;
+
 /**
- * A `lookup` for http.request that rejects private addresses at connect time.
+ * Build a `lookup` for http.request that rejects blocked addresses at connect time.
  * Checking the address actually connected to (rather than a separate pre-resolution) avoids DNS-rebinding races.
  */
-export function guardedLookup(hostname: string, options: LookupOptions, callback: LookupCallback): void {
-  dnsLookup(hostname, { ...options, all: true }, (err, addresses) => {
-    if (err) return callback(err, options.all ? [] : "", undefined);
-    const list = addresses as LookupAddress[];
-    const blocked = list.find((a) => isBlockedAddress(a.address));
-    if (blocked || list.length === 0) {
-      return callback(
-        new BlockedAddressError(
-          `refusing to connect to private/loopback/link-local address ${blocked?.address ?? "(none)"} for ${hostname} (use --allow-private / http.allowPrivateNetwork to permit)`,
-        ),
-        options.all ? [] : "",
-        undefined,
-      );
-    }
-    if (options.all) return callback(null, list);
-    const first = list[0] as LookupAddress;
-    return callback(null, first.address, first.family);
-  });
+export function createGuardedLookup(isBlocked: AddressPredicate = isBlockedAddress) {
+  return function guardedLookup(hostname: string, options: LookupOptions, callback: LookupCallback): void {
+    dnsLookup(hostname, { ...options, all: true }, (err, addresses) => {
+      if (err) return callback(err, options.all ? [] : "", undefined);
+      const list = addresses as LookupAddress[];
+      const blocked = list.find((a) => isBlocked(a.address));
+      if (blocked || list.length === 0) {
+        return callback(
+          new BlockedAddressError(
+            `refusing to connect to private/loopback/link-local address ${blocked?.address ?? "(none)"} for ${hostname} (use --allow-private / http.allowPrivateNetwork to permit)`,
+          ),
+          options.all ? [] : "",
+          undefined,
+        );
+      }
+      if (options.all) return callback(null, list);
+      const first = list[0] as LookupAddress;
+      return callback(null, first.address, first.family);
+    });
+  };
 }
 
-/** Check an IP-literal host up front (lookup is not called for literals). Returns an error message or undefined. */
-export function checkLiteralHost(hostname: string): string | undefined {
+export const guardedLookup = createGuardedLookup();
+
+/** Check an IP-literal host (or localhost) up front: lookup is not called for literals. Returns an error message or undefined. */
+export function checkLiteralHost(hostname: string, isBlocked: AddressPredicate = isBlockedAddress): string | undefined {
   const h = hostname.replace(/^\[|\]$/g, "");
-  if (isIP(h) && isBlockedAddress(h)) {
+  const literal = isIP(h) ? h : h === "localhost" || h.endsWith(".localhost") ? "127.0.0.1" : undefined;
+  if (literal && isBlocked(literal)) {
     return `refusing to fetch private/loopback/link-local address ${h} (use --allow-private / http.allowPrivateNetwork to permit)`;
-  }
-  if (h === "localhost" || h.endsWith(".localhost")) {
-    return `refusing to fetch ${h} (use --allow-private / http.allowPrivateNetwork to permit)`;
   }
   return undefined;
 }

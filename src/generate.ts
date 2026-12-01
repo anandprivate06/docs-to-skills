@@ -40,6 +40,7 @@ export interface GenerateOptions {
   /** Proceed even if most pages disappeared since the last run. */
   force?: boolean;
   log?: Logger;
+  /** fetch used for LLM calls only (documentation pages always go through the guarded HttpClient). */
   fetchImpl?: typeof fetch;
   /** Override the LLM provider (tests, custom integrations). */
   provider?: LlmProvider;
@@ -95,7 +96,7 @@ export async function generate(opts: GenerateOptions): Promise<GenerateResult> {
   const state: SyncState = await loadState(stateDir);
   const previousCache: PageCache = opts.incremental ? await loadCache(stateDir) : {};
 
-  const http = new HttpClient(config.http, log, opts.fetchImpl);
+  const http = new HttpClient(config.http, log);
   const cache = new Map<string, CachedPage>(Object.entries(previousCache));
   log.info(`reading ${config.source.type} source ${describeSource(config)}`);
   const source = await runSource({ config, baseDir: opts.baseDir, http, cache, log });

@@ -23,7 +23,7 @@ function siteConfig(extra: Partial<UserConfig> = {}) {
     title: "Acme",
     summary: "Acme is a tiny HTTP client.",
     source: { type: "crawl", startUrl: `${server.base}/docs/` },
-    http: { delayMs: 0 },
+    http: { delayMs: 0, allowPrivateNetwork: true },
     ...extra,
   });
 }

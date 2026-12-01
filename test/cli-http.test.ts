@@ -61,7 +61,7 @@ describe("HttpClient", () => {
     const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
     return { base, close: () => new Promise<void>((r) => server.close(() => r())), count: () => n };
   }
-  const cfg = { ...defaultConfig({ title: "t", source: { type: "local", dir: "." } }).http, delayMs: 0 };
+  const cfg = { ...defaultConfig({ title: "t", source: { type: "local", dir: "." } }).http, delayMs: 0, allowPrivateNetwork: true };
 
   it("retries 5xx responses with backoff", async () => {
     const s = await serve((n, res) => (n < 3 ? res.writeHead(503).end() : res.writeHead(200, { "content-type": "text/html" }).end("<p>ok</p>")));

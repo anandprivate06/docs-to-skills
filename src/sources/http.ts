@@ -4,7 +4,7 @@ import { createBrotliDecompress, createGunzip, createInflate } from "node:zlib";
 import type { Readable } from "node:stream";
 import type { HttpConfig } from "../config.js";
 import { type Logger, silentLogger, sleep } from "../util.js";
-import { BlockedAddressError, checkLiteralHost, guardedLookup } from "./netguard.js";
+import { type AddressPredicate, BlockedAddressError, checkLiteralHost, createGuardedLookup, isBlockedAddress } from "./netguard.js";
 import { ALLOW_ALL, parseRobots, type Robots } from "./robots.js";
 
 export interface FetchResult {
@@ -74,11 +74,18 @@ export class HttpClient {
   private readonly lastRequestAt = new Map<string, number>();
   private readonly robots = new Map<string, Promise<Robots>>();
   private queue: Promise<unknown> = Promise.resolve();
+  private readonly isBlocked: AddressPredicate;
+  private readonly lookup: ReturnType<typeof createGuardedLookup>;
 
   constructor(
     private readonly cfg: HttpConfig,
     private readonly log: Logger = silentLogger,
-  ) {}
+    /** Override which addresses are blocked (tests); ignored when allowPrivateNetwork is true. */
+    opts: { isBlockedAddress?: AddressPredicate } = {},
+  ) {
+    this.isBlocked = opts.isBlockedAddress ?? isBlockedAddress;
+    this.lookup = createGuardedLookup(this.isBlocked);
+  }
 
   /** Robots rules for the URL's origin (cached). */
   async robotsFor(url: string): Promise<Robots> {
@@ -136,7 +143,7 @@ export class HttpClient {
         throw new FetchError(`unsupported protocol ${current.protocol}`, current.toString(), undefined, true);
       }
       if (!this.cfg.allowPrivateNetwork) {
-        const blocked = checkLiteralHost(current.hostname);
+        const blocked = checkLiteralHost(current.hostname, this.isBlocked);
         if (blocked) throw new FetchError(blocked, current.toString(), undefined, true);
       }
       if (useRobots && !(await this.isAllowed(current.toString()))) {
@@ -251,7 +258,7 @@ export class HttpClient {
           method: "GET",
           headers,
           signal: AbortSignal.timeout(this.cfg.timeoutMs),
-          ...(this.cfg.allowPrivateNetwork ? {} : { lookup: guardedLookup }),
+          ...(this.cfg.allowPrivateNetwork ? {} : { lookup: this.lookup }),
         },
         (res) => {
           const status = res.statusCode ?? 0;

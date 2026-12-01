@@ -27,6 +27,8 @@ Options:
       --title <text>    title when using --url/--sitemap/--dir
       --max-pages <n>   override source.maxPages
       --dry-run         compute everything, write nothing
+      --allow-private   allow fetching loopback/private/link-local addresses (SSRF guard off;
+                        needed for intranet docs or a local dev server)
       --force           continue even if more than half of the pages disappeared
       --json            print the result as JSON on stdout
   -q, --quiet           only print warnings
@@ -67,6 +69,7 @@ export async function main(argv: string[]): Promise<number> {
       "max-pages": { type: "string" },
       "dry-run": { type: "boolean" },
       force: { type: "boolean" },
+      "allow-private": { type: "boolean" },
       json: { type: "boolean" },
       quiet: { type: "boolean", short: "q" },
       verbose: { type: "boolean", short: "v" },
@@ -117,6 +120,7 @@ export async function main(argv: string[]): Promise<number> {
   }
   const { config } = loaded;
   if (values.out) config.outDir = resolve(values.out);
+  if (values["allow-private"]) config.http.allowPrivateNetwork = true;
   if (values["max-pages"]) {
     const n = Number(values["max-pages"]);
     if (!Number.isInteger(n) || n <= 0) throw new ConfigError("--max-pages must be a positive integer");

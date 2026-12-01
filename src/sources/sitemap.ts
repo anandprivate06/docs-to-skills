@@ -1,6 +1,6 @@
 import { matchesAny } from "../util.js";
 import { convertResponse, isHtmlResponse } from "./convert-page.js";
-import { FetchError } from "./http.js";
+import { FetchError, type RedirectPolicy, sameHostPolicy } from "./http.js";
 import { cachedToSourcePage, looksLikeHtmlUrl, type SourceContext, type SourcePage, type SourceResult, urlKey } from "./types.js";
 
 export interface SitemapEntry {
@@ -43,7 +43,7 @@ async function collectEntries(ctx: SourceContext, url: string, depth: number, se
     ctx.log.warn(`skipping gzipped sitemap ${url} (not supported in v0.1)`);
     return [];
   }
-  const res = await ctx.http.get(url);
+  const res = await ctx.http.get(url, { allowRedirect: sameHostPolicy(url) });
   const parsed = parseSitemap(res.body);
   if (parsed.kind === "urlset") return parsed.entries;
   const out: SitemapEntry[] = [];
@@ -65,6 +65,15 @@ export async function fromSitemap(ctx: SourceContext): Promise<SourceResult> {
   const max = src.maxPages ?? 500;
   const result: SourceResult = { pages: [], skipped: [] };
   const seen = new Set<string>();
+  /** Scope check for sitemap entries and for every redirect hop while fetching them. */
+  const pageScope: RedirectPolicy = (u) => {
+    if (u.protocol !== "http:" && u.protocol !== "https:") return "unsupported protocol";
+    if (!src.allowCrossOrigin && u.origin !== origin) return "different origin";
+    if (!looksLikeHtmlUrl(u.toString())) return "not an HTML page";
+    if (ctx.config.include?.length && !matchesAny(u.pathname, ctx.config.include)) return "not included";
+    if (matchesAny(u.pathname, ctx.config.exclude)) return "excluded";
+    return undefined;
+  };
 
   for (const entry of entries) {
     if (result.pages.length >= max) {
@@ -82,20 +91,9 @@ export async function fromSitemap(ctx: SourceContext): Promise<SourceResult> {
     if (seen.has(key)) continue;
     seen.add(key);
     const u = new URL(url);
-    if (!src.allowCrossOrigin && u.origin !== origin) {
-      result.skipped.push({ url, reason: "different origin" });
-      continue;
-    }
-    if (!looksLikeHtmlUrl(url)) {
-      result.skipped.push({ url, reason: "not an HTML page" });
-      continue;
-    }
-    if (ctx.config.include?.length && !matchesAny(u.pathname, ctx.config.include)) {
-      result.skipped.push({ url, reason: "not included" });
-      continue;
-    }
-    if (matchesAny(u.pathname, ctx.config.exclude)) {
-      result.skipped.push({ url, reason: "excluded" });
+    const reason = pageScope(u);
+    if (reason) {
+      result.skipped.push({ url, reason });
       continue;
     }
 
@@ -105,7 +103,10 @@ export async function fromSitemap(ctx: SourceContext): Promise<SourceResult> {
       continue;
     }
     try {
-      const res = await ctx.http.get(url, cached ? { etag: cached.etag, lastModified: cached.lastModified } : {});
+      const res = await ctx.http.get(url, {
+        ...(cached ? { etag: cached.etag, lastModified: cached.lastModified } : {}),
+        allowRedirect: pageScope,
+      });
       let page: SourcePage;
       if (res.notModified && cached) {
         page = { ...cachedToSourcePage(cached), sitemapLastmod: entry.lastmod };

@@ -66,16 +66,14 @@ export async function fromCrawl(ctx: SourceContext): Promise<SourceResult> {
     const collect = scopeReason === undefined;
     const cached = ctx.cache.get(url);
     try {
-      const res = await ctx.http.get(url, cached ? { etag: cached.etag, lastModified: cached.lastModified } : {});
+      // Every redirect hop must stay in scope (same origin, path prefix, include/exclude) before it is requested.
+      const res = await ctx.http.get(url, {
+        ...(cached ? { etag: cached.etag, lastModified: cached.lastModified } : {}),
+        allowRedirect: inScope,
+      });
       if (res.notModified && cached) {
         if (collect) result.pages.push(cachedToSourcePage(cached));
         enqueue(cached.links, depth + 1);
-        continue;
-      }
-      const finalUrl = new URL(res.url);
-      const redirectReason = res.url !== url ? inScope(finalUrl) : undefined;
-      if (redirectReason) {
-        result.skipped.push({ url, reason: `redirected ${redirectReason}` });
         continue;
       }
       if (res.url !== url) {

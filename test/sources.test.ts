@@ -23,7 +23,7 @@ function ctxFor(config: Config, baseDir = process.cwd()): SourceContext {
 
 describe("crawl source", () => {
   it("crawls same-origin pages under the start path, respects robots.txt and noindex", async () => {
-    const config = parseConfig({ title: "Acme", source: { type: "crawl", startUrl: `${server.base}/docs/` }, http: { delayMs: 0 } });
+    const config = parseConfig({ title: "Acme", source: { type: "crawl", startUrl: `${server.base}/docs/` }, http: { delayMs: 0, allowPrivateNetwork: true } });
     server.requests.length = 0;
     const res = await fromCrawl(ctxFor(config));
     const paths = res.pages.map((p) => new URL(p.url).pathname).sort();
@@ -50,7 +50,7 @@ describe("crawl source", () => {
       title: "Acme",
       source: { type: "crawl", startUrl: `${server.base}/docs/`, maxPages: 3 },
       exclude: ["/docs/api/**"],
-      http: { delayMs: 0 },
+      http: { delayMs: 0, allowPrivateNetwork: true },
     });
     const res = await fromCrawl(ctxFor(config));
     expect(res.pages).toHaveLength(3);
@@ -61,7 +61,7 @@ describe("crawl source", () => {
     const config = parseConfig({
       title: "Acme",
       source: { type: "crawl", startUrl: `${server.base}/docs/`, maxPages: 3 },
-      http: { delayMs: 60 },
+      http: { delayMs: 60, allowPrivateNetwork: true },
     });
     server.requests.length = 0;
     await fromCrawl(ctxFor(config));
@@ -75,7 +75,7 @@ describe("crawl source", () => {
     const config = parseConfig({
       title: "Acme",
       source: { type: "crawl", startUrl: `${server.base}/docs/private/secret` },
-      http: { delayMs: 0, respectRobots: false },
+      http: { delayMs: 0, respectRobots: false, allowPrivateNetwork: true },
     });
     const res = await fromCrawl(ctxFor(config));
     expect(res.pages.map((p) => p.title)).toEqual(["Secret"]);
@@ -90,7 +90,7 @@ describe("sitemap source", () => {
   });
 
   it("follows the index, filters off-origin/non-HTML/disallowed URLs", async () => {
-    const config = parseConfig({ title: "Acme", source: { type: "sitemap", url: `${server.base}/sitemap.xml` }, http: { delayMs: 0 } });
+    const config = parseConfig({ title: "Acme", source: { type: "sitemap", url: `${server.base}/sitemap.xml` }, http: { delayMs: 0, allowPrivateNetwork: true } });
     const res = await fromSitemap(ctxFor(config));
     const paths = res.pages.map((p) => new URL(p.url).pathname + new URL(p.url).search);
     expect(paths).toContain("/docs/");

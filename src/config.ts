@@ -306,8 +306,11 @@ export function parseConfig(raw: unknown): Config {
     }
   }
   if (isObject(raw.http)) {
-    for (const k of ["delayMs", "timeoutMs", "maxBytes", "maxCrawlDelayMs", "retries"]) {
+    for (const k of ["delayMs", "timeoutMs", "maxBytes", "maxCrawlDelayMs", "retries", "maxRedirects"]) {
       assertPositive(raw.http[k], `http.${k}`);
+    }
+    for (const k of ["respectRobots", "allowPrivateNetwork"]) {
+      if (raw.http[k] !== undefined && typeof raw.http[k] !== "boolean") throw new ConfigError(`http.${k} must be a boolean`);
     }
   }
   if (isObject(raw.summarize)) {
