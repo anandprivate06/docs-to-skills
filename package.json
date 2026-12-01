@@ -1,0 +1,59 @@
+{
+  "name": "docs-to-skills",
+  "version": "0.1.0",
+  "description": "Turn a documentation site into AI-assistant context: llms.txt, Claude Code skills and Cursor rules, kept in sync.",
+  "keywords": [
+    "llms.txt",
+    "claude-code",
+    "agent-skills",
+    "cursor-rules",
+    "documentation",
+    "markdown",
+    "crawler"
+  ],
+  "license": "Apache-2.0",
+  "author": "Anand Mishra",
+  "type": "module",
+  "bin": {
+    "docs-to-skills": "dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "action.yml",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "domhandler": "^6.0.1",
+    "htmlparser2": "^12.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "@types/node": "^20.19.0",
+    "eslint": "^9.39.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^4.1.12"
+  }
+}
