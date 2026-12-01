@@ -1,0 +1,30 @@
+<!doctype html>
+<html><head><title>Configuration | Acme Docs</title></head>
+<body>
+<div class="toc"><a href="#options">Options</a></div>
+<article>
+<h1>Configuration</h1>
+<p>Pass options to the <code>Client</code> constructor.</p>
+<h2 id="options">Options</h2>
+<table>
+  <thead><tr><th>Option</th><th>Type</th><th>Default</th></tr></thead>
+  <tbody>
+    <tr><td><code>token</code></td><td>string</td><td>—</td></tr>
+    <tr><td><code>retries</code></td><td>number</td><td><code>2</code></td></tr>
+    <tr><td><code>mode</code></td><td><code>"a" | "b"</code></td><td><code>"a"</code></td></tr>
+  </tbody>
+</table>
+<h2>Steps</h2>
+<ol start="3">
+  <li>Create a token.</li>
+  <li>Set <code>ACME_TOKEN</code>.
+    <pre><code class="language-sh">export ACME_TOKEN=xyz</code></pre>
+  </li>
+</ol>
+<h3>Advanced</h3>
+<p>Use <em>custom</em> transports.<br>One per client.</p>
+<img src="/img/diagram.png" alt="Transport diagram">
+<img src="/img/spacer.gif">
+</article>
+<button>Copy</button>
+</body></html>

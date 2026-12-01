@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>BASE/docs/</loc><lastmod>2026-11-01</lastmod></url>
+  <url><loc>BASE/docs/guides/install</loc><lastmod>2026-11-02</lastmod></url>
+  <url><loc>BASE/docs/guides/configuration</loc><lastmod>2026-11-03</lastmod></url>
+  <url><loc>BASE/docs/api/client</loc></url>
+  <url><loc>BASE/docs/api/errors</loc></url>
+  <url><loc>BASE/docs/guides/install-copy</loc></url>
+  <url><loc>BASE/docs/private/secret</loc></url>
+  <url><loc>BASE/docs/logo.png</loc></url>
+  <url><loc>https://elsewhere.example/docs/x</loc></url>
+  <url><loc>BASE/docs/guides/install?utm_source=newsletter&amp;x=1</loc></url>
+</urlset>

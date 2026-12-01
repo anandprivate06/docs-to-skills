@@ -1,0 +1,20 @@
+<!doctype html>
+<html><head><title>Install - Acme Docs</title></head>
+<body>
+<nav class="navbar"><a href="/docs/">Home</a></nav>
+<main>
+<h1>Installation</h1>
+<p>Install the package with your package manager:</p>
+<pre><code class="language-bash">npm install acme
+# or
+pnpm add acme</code></pre>
+<p>Then import it:</p>
+<div class="language-ts highlighter-rouge"><pre class="highlight"><code><span class="line">import { Client } from "acme";</span>
+<span class="line">const client = new Client({ token: process.env.ACME_TOKEN });</span></code></pre></div>
+<blockquote><p><strong>Note:</strong> Node 20 or newer is required.</p></blockquote>
+<h2>Need help?</h2>
+<p>Ask a question in the community forum or open an issue on the tracker. We read every message and reply within a few days.</p>
+<p>Next: <a href="configuration">Configuration</a></p>
+</main>
+<footer class="edit-this-page"><a href="https://github.test/edit">Edit this page</a></footer>
+</body></html>

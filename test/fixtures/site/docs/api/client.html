@@ -1,0 +1,15 @@
+<!doctype html>
+<html><head><title>Client API</title><meta name="description" content="Reference for the Client class."></head>
+<body>
+<main>
+<h1>Client API</h1>
+<h2>new Client(options)</h2>
+<p>Creates a client.</p>
+<pre data-language="typescript"><code>const c = new Client({ token: "t" });</code></pre>
+<h2>client.get(path)</h2>
+<p>Performs a GET request and resolves with parsed JSON.</p>
+<pre><code class="lang-js">await client.get("/users");</code></pre>
+<h2>client.post(path, body)</h2>
+<p>Performs a POST request.</p>
+</main>
+</body></html>

@@ -1,0 +1,9 @@
+# Fixture robots.txt
+User-agent: *
+Disallow: /docs/private/
+Allow: /docs/private/public-note
+
+User-agent: badbot
+Disallow: /
+
+Sitemap: /sitemap.xml
