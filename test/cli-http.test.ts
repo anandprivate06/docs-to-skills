@@ -39,6 +39,13 @@ describe("CLI", () => {
 });
 
 describe("config validation", () => {
+  it("accepts the example config shipped in examples/", () => {
+    const raw = JSON.parse(readFileSync(new URL("../examples/docs-to-skills.config.json", import.meta.url), "utf8"));
+    const config = parseConfig(raw);
+    expect(config.name).toBe("example-docs");
+    expect(config.http.allowPrivateNetwork).toBe(false);
+  });
+
   it("rejects bad input with clear errors", () => {
     expect(() => parseConfig(null)).toThrow(ConfigError);
     expect(() => parseConfig({ title: "x" })).toThrow(/source/);

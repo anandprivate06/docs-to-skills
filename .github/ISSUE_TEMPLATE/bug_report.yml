@@ -1,0 +1,30 @@
+name: Bug report
+description: Something produced wrong output or crashed
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include the command you ran and the error or the wrong output.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: Config and source
+      description: Your docs-to-skills.config.json (remove secrets) and, if possible, a public URL or a minimal HTML/Markdown snippet that reproduces the problem.
+      render: json
+  - type: input
+    id: version
+    attributes:
+      label: Versions
+      description: Output of `docs-to-skills --version` and `node --version`
+    validations:
+      required: true
