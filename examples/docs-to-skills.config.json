@@ -1,0 +1,32 @@
+{
+  "title": "Example Docs",
+  "summary": "Documentation for Example, a library that does X.",
+  "name": "example-docs",
+  "source": {
+    "type": "sitemap",
+    "url": "https://docs.example.com/sitemap.xml",
+    "maxPages": 300
+  },
+  "include": ["/docs/**"],
+  "exclude": ["/docs/changelog/**", "/docs/blog/**"],
+  "outDir": "ai-context",
+  "http": {
+    "delayMs": 750,
+    "respectRobots": true
+  },
+  "extract": {
+    "contentSelectors": [".theme-doc-markdown", "main", "article", "body"]
+  },
+  "topics": [
+    { "slug": "api", "title": "API reference", "match": ["/docs/api/**"] },
+    { "slug": "getting-started", "title": "Getting started", "match": ["/docs/intro", "/docs/install*"] }
+  ],
+  "emit": {
+    "llmsTxt": { "enabled": true, "path": "llms.txt", "fullPath": "llms-full.txt" },
+    "skill": { "enabled": true, "dir": ".claude/skills", "maxReferenceBytes": 80000 },
+    "cursor": { "enabled": true, "dir": ".cursor/rules", "globs": "", "alwaysApply": false }
+  },
+  "summarize": {
+    "provider": "none"
+  }
+}

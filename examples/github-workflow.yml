@@ -1,0 +1,24 @@
+# Copy to .github/workflows/docs-to-skills.yml in the repository that should hold the generated files.
+name: Update AI context from docs
+
+on:
+  schedule:
+    - cron: "17 4 * * 1" # every Monday 04:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Replace OWNER/docs-to-skills@v0 with the published location of this action.
+      - uses: OWNER/docs-to-skills@v0
+        with:
+          config: docs-to-skills.config.json
+        # Only needed when summarize.provider is set in the config:
+        # env:
+        #   OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}

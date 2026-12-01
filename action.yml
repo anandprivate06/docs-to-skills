@@ -1,0 +1,109 @@
+name: docs-to-skills
+description: Regenerate llms.txt, a Claude Code skill and Cursor rules from your docs, and open a pull request when they change.
+author: Anand Mishra
+branding:
+  icon: book-open
+  color: blue
+
+inputs:
+  config:
+    description: Path to docs-to-skills.config.json (relative to working-directory).
+    default: docs-to-skills.config.json
+  working-directory:
+    description: Directory to run in.
+    default: .
+  mode:
+    description: "`sync` (incremental, default) or `build` (full refresh)."
+    default: sync
+  node-version:
+    description: Node.js version used to run the tool.
+    default: "22"
+  create-pr:
+    description: Open or update a pull request when outputs change. Set to "false" to only regenerate files.
+    default: "true"
+  branch:
+    description: Branch the changes are pushed to.
+    default: docs-to-skills/update
+  base:
+    description: Base branch for the pull request. Defaults to the repository default branch.
+    default: ""
+  commit-message:
+    description: Commit message for regenerated files.
+    default: "docs: regenerate AI context from documentation"
+  pr-title:
+    description: Pull request title.
+    default: "docs: update AI context (llms.txt, skill, Cursor rules)"
+  token:
+    description: Token used to push the branch and open the pull request. Needs contents:write and pull-requests:write.
+    default: ${{ github.token }}
+
+outputs:
+  changed:
+    description: "\"true\" when any generated file changed."
+    value: ${{ steps.generate.outputs.changed }}
+  pages:
+    description: Number of pages processed.
+    value: ${{ steps.generate.outputs.pages }}
+  pr-url:
+    description: URL of the opened or updated pull request, if any.
+    value: ${{ steps.pr.outputs.pr-url }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@v7
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Build docs-to-skills from the action source
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        npm ci --no-audit --no-fund
+        npm run build
+
+    - name: Generate
+      id: generate
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        D2S_MODE: ${{ inputs.mode }}
+        D2S_CONFIG: ${{ inputs.config }}
+        D2S_BIN: ${{ github.action_path }}/dist/cli.js
+      run: |
+        case "$D2S_MODE" in sync|build) ;; *) echo "mode must be sync or build" >&2; exit 1 ;; esac
+        node "$D2S_BIN" "$D2S_MODE" --config "$D2S_CONFIG"
+
+    - name: Open or update pull request
+      id: pr
+      if: inputs.create-pr == 'true' && steps.generate.outputs.changed == 'true'
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        D2S_BRANCH: ${{ inputs.branch }}
+        D2S_BASE: ${{ inputs.base }}
+        D2S_MESSAGE: ${{ inputs.commit-message }}
+        D2S_TITLE: ${{ inputs.pr-title }}
+      run: |
+        set -euo pipefail
+        base="${D2S_BASE:-$(gh repo view --json defaultBranchRef --jq .defaultBranchRef.name)}"
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git checkout -B "$D2S_BRANCH"
+        git add -A
+        if git diff --cached --quiet; then
+          echo "nothing to commit"
+          exit 0
+        fi
+        git commit -m "$D2S_MESSAGE"
+        git push --force origin "$D2S_BRANCH"
+        body="Automated update by docs-to-skills. See the changelog file in the output directory for the pages that changed."
+        existing="$(gh pr list --head "$D2S_BRANCH" --state open --json url --jq '.[0].url')"
+        if [ -n "$existing" ]; then
+          echo "pr-url=$existing" >> "$GITHUB_OUTPUT"
+        else
+          url="$(gh pr create --base "$base" --head "$D2S_BRANCH" --title "$D2S_TITLE" --body "$body")"
+          echo "pr-url=$url" >> "$GITHUB_OUTPUT"
+        fi

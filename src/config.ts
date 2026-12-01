@@ -39,6 +39,10 @@ export interface HttpConfig {
   maxCrawlDelayMs: number;
   /** Retries for 429/5xx/network errors. */
   retries: number;
+  /** Maximum redirect hops per request. */
+  maxRedirects: number;
+  /** Allow fetching loopback, private, link-local and metadata addresses (SSRF guard off). Default false. */
+  allowPrivateNetwork: boolean;
 }
 
 export interface ExtractConfig {
@@ -203,6 +207,8 @@ export function defaultConfig(user: UserConfig): Config {
       respectRobots: true,
       maxCrawlDelayMs: 10_000,
       retries: 2,
+      maxRedirects: 5,
+      allowPrivateNetwork: false,
       ...user.http,
     },
     extract: {
