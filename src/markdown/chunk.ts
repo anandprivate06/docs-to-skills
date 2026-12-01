@@ -115,7 +115,7 @@ export function listHeadings(markdown: string): { level: number; text: string }[
 /** First prose paragraph (not a heading, list, table, quote, code or image). */
 export function firstParagraph(markdown: string): string {
   const lines = markFences(markdown);
-  let para: string[] = [];
+  const para: string[] = [];
   for (const l of lines) {
     if (l.inFence) {
       if (para.length) break;
