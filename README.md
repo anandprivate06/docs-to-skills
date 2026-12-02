@@ -2,7 +2,7 @@
 
 Turn a documentation site into context files for AI assistants: `llms.txt` / `llms-full.txt`, a Claude Code (Agent Skills) skill folder, and Cursor `.mdc` rules. A scheduled GitHub Action keeps them in sync.
 
-> Package name `docs-to-skills` on npm: **[to verify before publishing]**. Not published yet.
+> Not yet published to npm; install from GitHub as shown below. The npm package name will be confirmed at the first release.
 
 ## Why
 
@@ -19,8 +19,10 @@ docs-to-skills crawls or reads your docs once, cleans them into Markdown and wri
 Requires Node.js 20.19 or newer.
 
 ```bash
-# from a clone (until the package is published)
-git clone <this repo> && cd docs-to-skills
+npm install -g github:anandprivate06/docs-to-skills   # builds on install
+
+# or from a clone
+git clone https://github.com/anandprivate06/docs-to-skills.git && cd docs-to-skills
 npm ci && npm run build
 npm link            # optional: puts `docs-to-skills` on your PATH
 ```
